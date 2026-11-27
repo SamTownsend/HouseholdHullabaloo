@@ -1,9 +1,16 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: '10m'
+    max-file: '3'
+
 services:
   mongodb:
     image: mongo:8
     volumes:
       - mongodb_data:/data/db
     restart: unless-stopped
+    logging: *default-logging
     healthcheck:
       test: ['CMD', 'mongosh', '--eval', "db.adminCommand('ping')"]
       interval: 60s
@@ -22,6 +29,7 @@ services:
       mongodb:
         condition: service_healthy
     restart: unless-stopped
+    logging: *default-logging
 
   frontend:
     build: ./frontend
@@ -30,6 +38,7 @@ services:
     depends_on:
       - backend
     restart: unless-stopped
+    logging: *default-logging
 
 volumes:
   mongodb_data:
